@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 3D 에이전트 OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.93/build/spline-viewer.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;700;900&display=swap');
+        body { background-color: #030303; color: white; font-family: 'Pretendard', sans-serif; overflow: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gemini-gradient { background: linear-gradient(45deg, #4285f4, #9b72cb, #d96570); }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <div class="fixed inset-0 z-0">
+        <spline-viewer url="https://prod.spline.design/KzS6vUq5-85m-pM9/scene.splinecode"></spline-viewer>
+    </div>
+
+    <nav class="relative z-20 h-12 glass flex items-center justify-between px-8 border-b border-white/5">
+        <div class="font-bold tracking-tighter flex items-center gap-3 text-lg">
+            <span class="w-4 h-4 gemini-gradient rounded-full animate-pulse"></span>
+            <span>MY WORKSPACE</span>
+        </div>
+        <div id="clock" class="text-xs text-gray-400 font-mono"></div>
+    </nav>
+
+    <main class="relative z-10 flex-1 p-8 flex gap-8">
+        <aside class="w-24 flex flex-col gap-8 items-center py-8 glass rounded-[40px] pointer-events-auto">
+            <a href="https://gemini.google.com" target="_blank" class="flex flex-col items-center group">
+                <div class="w-14 h-14 rounded-2xl gemini-gradient flex items-center justify-center font-black shadow-lg group-hover:scale-110 transition-transform cursor-pointer">G</div>
+                <span class="text-[10px] mt-2 text-gray-500">제미나이</span>
+            </a>
+            <a href="https://www.naver.com" target="_blank" class="flex flex-col items-center group">
+                <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl group-hover:scale-110 transition-transform cursor-pointer">N</div>
+                <span class="text-[10px] mt-2 text-gray-500">네이버</span>
+            </a>
+        </aside>
+
+        <section class="flex-1 glass rounded-[40px] flex flex-col overflow-hidden pointer-events-auto border border-white/10 shadow-2xl">
+            <div class="p-5 bg-white/5 border-b border-white/10 flex justify-between items-center">
+                <h2 class="text-sm font-bold flex items-center gap-2">📝 작업 메모장 <span class="text-[10px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded">자동 저장 중</span></h2>
+                <button onclick="downloadMemo()" class="text-[10px] bg-white/10 px-4 py-2 rounded-full hover:bg-white/20 transition-all font-bold">파일로 저장하기</button>
+            </div>
+            <textarea id="memo" class="flex-1 bg-transparent p-8 outline-none resize-none text-lg text-gray-200 leading-relaxed font-light" placeholder="여기에 작업 내용을 입력하세요..."></textarea>
+        </section>
+    </main>
+
+    <script>
+        const memoArea = document.getElementById('memo');
+
+        // 로컬 스토리지에서 저장된 메모 불러오기 (새로고침해도 유지)
+        memoArea.value = localStorage.getItem('my_agent_memo') || "";
+
+        // 입력할 때마다 자동 저장
+        memoArea.addEventListener('input', (e) => {
+            localStorage.setItem('my_agent_memo', e.target.value);
+        });
+
+        // 텍스트 파일로 다운로드 기능
+        function downloadMemo() {
+            const text = memoArea.value;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'workspace_note.txt';
+            a.click();
+        }
+
+        // 시계
+        function updateTime() {
+            document.getElementById('clock').innerText = new Date().toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+</body>
+</html>
